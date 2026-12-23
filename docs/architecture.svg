@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="220" viewBox="0 0 920 220" role="img" aria-label="Policy Renewal Planner architecture flowchart">
+<rect width="920" height="220" fill="#f6f4ef"/><g font-family="sans-serif" font-size="16" fill="#16130e" text-anchor="middle">
+<rect x="20" y="70" width="180" height="80" rx="10" fill="#fff" stroke="#16130e"/><text x="110" y="105">Sample policies</text><text x="110" y="128">dates · premiums</text>
+<text x="225" y="115">→</text><rect x="250" y="70" width="200" height="80" rx="10" fill="#fff" stroke="#16130e"/><text x="350" y="105">Renewal engine</text><text x="350" y="128">lib/renewal.js</text>
+<text x="475" y="115">→</text><rect x="500" y="70" width="200" height="80" rx="10" fill="#c8102e"/><text x="600" y="105" fill="#fff">Urgency + actions</text><text x="600" y="128" fill="#fff">checklist readiness</text>
+<text x="725" y="115">→</text><rect x="750" y="70" width="150" height="80" rx="10" fill="#fff" stroke="#16130e"/><text x="825" y="105">Decision</text><text x="825" y="128">tracked via API</text></g></svg>
