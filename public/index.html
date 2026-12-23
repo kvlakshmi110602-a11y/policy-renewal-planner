@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy Renewal Planner — sample data</title><style>body{font-family:system-ui,sans-serif;margin:2rem;max-width:900px;line-height:1.5}article{border:1px solid #999;border-radius:10px;padding:1rem;margin:1rem 0}.badge{font-weight:700}button{padding:.5rem 1rem}</style></head>
+<body><h1>Policy Renewal Planner</h1><p>Sample data only — illustrative planning tool, not insurance advice and not a quote. By Venkata Lakshmi Kothapalli, Full Stack Developer (United States). Contact: vlakshmik1106@gmail.com</p>
+<p id="summary" aria-live="polite">Loading…</p><main id="list"></main>
+<script>
+const money=c=>c===null?"—":"$"+(c/100).toLocaleString(undefined,{minimumFractionDigits:2});
+fetch("/api/policies").then(r=>r.json()).then(d=>{
+ document.getElementById("summary").textContent=`${d.count} sample policies · ${d.needingAttention} need attention · total monthly premium change ${money(d.totalChangeMonthlyCents)}`;
+ document.getElementById("list").innerHTML=d.policies.map(p=>`<article><h2>${p.product} <small>(${p.id})</small></h2>
+ <p class="badge">Urgency: ${p.urgency}</p><p>Renews ${p.renewalDate} (${p.daysUntilRenewal} days) · grace ${p.graceDays} days · autopay ${p.autopay?"on":"off"} · status ${p.status}</p>
+ <p>Premium ${money(p.currentPremiumMonthlyCents)} → ${money(p.renewalPremiumMonthlyCents)}/month (${p.premiumChangePct}%, ${money(p.premiumChangeAnnualCents)}/year)</p>
+ <p>Readiness checklist: ${p.readiness.done}/${p.readiness.total} (${p.readiness.pct}%)</p>
+ <ul>${p.recommendedActions.map(a=>`<li>${a}</li>`).join("")}</ul></article>`).join("");
+}).catch(()=>document.getElementById("summary").textContent="Could not load sample policies.");
+</script></body></html>
