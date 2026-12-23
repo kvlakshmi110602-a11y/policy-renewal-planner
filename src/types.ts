@@ -1,0 +1,1 @@
+export interface PolicyRow{id:string;product:string;renewalDate:string;daysUntilRenewal:number;urgency:string;premiumChangePct:number;readiness:{done:number;total:number;pct:number};recommendedActions:string[];status:string}
