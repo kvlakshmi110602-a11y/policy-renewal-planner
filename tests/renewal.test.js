@@ -1,0 +1,16 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const {SAMPLE_POLICIES,analyze,summarize,urgency,daysUntil,validateDecision,createStore}=require("../lib/renewal");
+const byId=id=>SAMPLE_POLICIES.find(p=>p.id===id);
+test("daysUntil is exact and signed",()=>{assert.equal(daysUntil("2026-12-28","2026-12-23"),5);assert.equal(daysUntil("2026-12-18","2026-12-23"),-5);});
+test("urgency bands including grace and lapse risk",()=>{assert.equal(urgency(5,31),"due-within-7-days");assert.equal(urgency(20,15),"due-within-30-days");assert.equal(urgency(-5,31),"overdue-in-grace");assert.equal(urgency(-40,31),"lapsed-risk");assert.equal(urgency(90,15),"later");});
+test("premium change math in cents and percent",()=>{const a=analyze(byId("POL-1001"));assert.equal(a.premiumChangeMonthlyCents,900);assert.equal(a.premiumChangeAnnualCents,10800);assert.equal(a.premiumChangePct,21.4);});
+test("premium decrease is negative, not hidden",()=>{const a=analyze(byId("POL-1003"));assert.equal(a.premiumChangeMonthlyCents,-500);assert.ok(a.premiumChangePct<0);});
+test("readiness counts checklist and lists missing",()=>{const a=analyze(byId("POL-1001"));assert.equal(a.readiness.done,3);assert.equal(a.readiness.pct,50);assert.equal(a.readiness.missing.length,3);});
+test("options scale illustratively and compare invents no quote",()=>{const a=analyze(byId("POL-1002"));assert.equal(a.options[1].monthlyPremiumCents,10600);assert.equal(a.options[3].monthlyPremiumCents,null);});
+test("summary sorts by renewal and totals change",()=>{const s=summarize(SAMPLE_POLICIES);assert.equal(s.policies[0].id,"POL-1006");assert.equal(s.totalChangeMonthlyCents,5100-4200+13250-11800+9100-9600+0+3150-2800+16800-14500);});
+test("summary flags attention count",()=>{const s=summarize(SAMPLE_POLICIES);assert.equal(s.needingAttention,4);assert.equal(s.byUrgency["lapsed-risk"],1);});
+test("actions warn on autopay off and big premium jump",()=>{const a=analyze(byId("POL-1002"));assert.ok(a.recommendedActions.some(x=>x.includes("Autopay is off")));assert.ok(a.recommendedActions.some(x=>x.includes("10% or more")));});
+test("decision transitions are enforced",()=>{assert.ok(validateDecision(byId("POL-1002"),{status:"completed"}).status);assert.deepEqual(validateDecision(byId("POL-1002"),{status:"reviewing"}),{});});
+test("decided requires a note",()=>{assert.ok(validateDecision(byId("POL-1001"),{status:"decided"}).note);assert.deepEqual(validateDecision(byId("POL-1001"),{status:"decided",note:"Renew as-is"}),{});});
+test("store updates checklist deduped and sorted",()=>{const s=createStore();const r=s.update("POL-1003",{checklistDone:[2,0,2]});assert.deepEqual(r.policy.checklistDone,[0,2]);});
+test("disclaimer travels with analysis",()=>{assert.match(analyze(byId("POL-1001")).disclaimer,/not insurance advice/);});
